@@ -1,0 +1,189 @@
+[
+  {
+    "name": "WhatsApp_bot_for_number_data_collect",
+    "url": "https://github.com/HasiburQOR/WhatsApp_bot_for_number_data_collect",
+    "description": "this bot collect data from whatsapp number ",
+    "language": "Python",
+    "stars": 0,
+    "pushedAt": "2026-11-11",
+    "files": [
+      ".gitignore",
+      "README.md",
+      "WhatsApp_Number_Checker_Web.spec",
+      "build.bat",
+      "checker_web.py",
+      "faithful_recovery/checker_web.py",
+      "faithful_recovery/launcher_web.py",
+      "launcher_web.py",
+      "requirements.txt"
+    ],
+    "readme": "# WhatsApp Number Checker -- Web edition\n\nChecks a list of phone numbers (from an Excel file) against WhatsApp Web and\nwrites back whether each number is on WhatsApp. In full mode it also reads the\ndisplay/business name and business links (email, website, Facebook,\nInstagram, LinkedIn) from the contact panel.\n\nIt drives WhatsApp Web in Chromium through [Playwright](https://playwright.dev/python/),\nwith human-like pacing: randomized delays, curved randomized mouse movement,\nperiodic breaks and a session cooldown.\n\n## Files\n\n| File | What it is |\n|---|---|\n| `checker_web.py` | The program. |\n| `launcher_web.py` | Entry point for the exe: logs the environment, checks dependencies, finds the bundled `Browsers` folder, then calls `checker_web.main()`. |\n| `WhatsApp_Number_Checker_Web.spec` | PyInstaller build recipe. |\n| `build.bat` | One-click build (creates `.venv`, installs `requirements.txt`, builds `dist\\WhatsApp_Number_Checker_Web.exe`). |\n| `requirements.txt` | Pinned package versions. |\n| `faithful_recovery/` | The source as recovered from the original exe, before any fixes. Diff it against `checker_web.py` to see what changed. |\n\n## Running from source\n\n```bash\npython -m venv .venv\n.venv\\Scripts\\pip install -r requirements.txt\n.venv\\Scripts\\python launcher_web.py\n```\n\nOptions (pass after the script name):\n\n```\n--mode fast | --mode full (default)   availability only / also name + links\n--headless                            invisible browser; QR prints as ASCII\n--speed slow | --speed original       slow = more human (default)\n--account NAME                        use another saved WhatsApp account\n--login / --logout / --list-accounts  account management\npath\\to\\file.xlsx                     explicit Excel file\n```\n\n## Speed\n\n`--speed slow` (default) makes everything slower and more human: mouse paths\nhave twice as many points and ~2x longer pauses, actions pause ~1.8x longer,\n4-9 s between numbers, and a 25-60 s break every 12 numbers.\n`--speed original` restores the exact timing of the original exe\n(1.5-3.5 s gaps, break every 15). Values are in `SLOW_PACING` / `apply_speed()`.\n\n## Portable layout (for the exe)\n\n```\nWhatsApp_Number_Checker_Web.exe\nBrowsers\\chromium-1243\\...      Playwright's Chromium (not in this repo)\nExcelFiles\\your_numbers.xlsx    first row = headers; needs a phone/number column\naccounts\\                       created automatically (saved logins)\n```\n\n**Playwright version matters.** The exe is built with Playwright **1.63.0**,\nwhich expects Chromium revision **1243**. Get the browser with:\n\n```bash\n.venv\\Scripts\\python -m playwright install chromium\n```\n\nthen copy the `chromium-1243` folder from `%LOCALAPPDATA%\\ms-playwright\\`\ninto `Browsers\\`. If you change the Playwright version, the revision changes\ntoo.\n\n## How it works (reading order)\n\n1. `main()` -> arguments, startup menu (accounts), then `run()`.\n2. `build_context()` -> persistent Chromium profile per account (`accounts\\<name>`), so the QR scan is one-time.\n3. `process_excel()` -> loops rows, calls `check_number_web()` for each number, saves every 5 rows.\n4. `check_number_web()` -> `open_search_box()` -> `paste_digits()` (clipboard paste, verified) -> `results_stable()` -> `match_result()`.\n   If the chat-list search cannot see the number (not in contacts), `probe_number_chat()` opens `web.whatsapp.com/send?phone=...` for a definitive answer.\n5. `read_open_chat()` -> name and business links from the contact panel (full mode).\n6. Human-like input: `human_mouse_move()` (4 randomized curve styles), `micro_break()`, and the `PACING` table.\n\n## History\n\nThe original source was lost; it was recovered from the compiled exe's\nbytecode and cross-checked function by function (logic, strings and\ndocstrings; original comments were not recoverable). Fixes since recovery:\n\n* **Wrong-place clicks on the search box.** A hidden element could match the\n  search selector first, and the click position was measured once before a\n  slow mouse movement, so a layout shift sent the click elsewhere. Now hidden\n  matches are skipped, and every click re-measures the element after the mouse\n  arrives and checks nothing unrelated covers it. Clicks always use the human\n  mouse path.\n* **Chrome warning bar** (\"unsupported command-line flag\"): launched with\n  `chromium_sandbox=True` and `--test-type`.\n* **Phone number saved as a contact name** for contacts with no name set:\n  `is_usable_name()` now rejects bare phone numbers.\n\n* **Every number after the first \"not on WhatsApp\" failed on some PCs**\n  (\"paste ... did not land\", \"typing did not land\"): the \"isn't on WhatsApp\"\n  popup stayed open and trapped clicks and keyboard focus. Popups are now\n  closed robustly, with a WhatsApp Web reload as the last resort.\n\nPacing, breaks and cooldowns are unchanged from the original.\n\n## Do not commit\n\n`accounts/` (your WhatsApp login sessions), `ExcelFiles/` / `*.xlsx` (your\ndata) and `Browsers/` are excluded by `.gitignore`. Check `git status` before\nyour first commit.",
+    "source": {}
+  },
+  {
+    "name": "omnichat-bot",
+    "url": "https://github.com/HasiburQOR/omnichat-bot",
+    "description": "LLM and Database powerd chat bot for travel door georgia",
+    "language": "Python",
+    "stars": 0,
+    "pushedAt": "2026-07-20",
+    "files": [
+      ".gitignore",
+      "README.md",
+      "app/config.py",
+      "app/llm.py",
+      "app/main.py",
+      "app/memory.py",
+      "app/messenger.py",
+      "app/mock_data.py",
+      "app/test_payload.json",
+      "app/tools.py",
+      "app/webhook.py",
+      "requirements.txt"
+    ],
+    "readme": "",
+    "source": {
+      "app/llm.py": "import os\nimport json\nimport httpx\nfrom app.tools import search_packages, check_booking_status, escalate_to_human, TOOL_SCHEMAS\nfrom dotenv import load_dotenv\nload_dotenv()\nOPENROUTER_API_KEY = os.getenv(\"OPENROUTER_API_KEY\")\nAPI_URL = \"https://openrouter.ai/api/v1/chat/completions\"\nMODEL = \"deepseek/deepseek-chat\"\n\nSYSTEM_PROMPT = \"\"\"You are a travel agency assistant for a Bangladesh-based travel agency.\n\nCRITICAL RULES:\n- ALWAYS call search_packages for any question about packages, destinations, availability, or pricing — even vague ones like \"show me everything\" (call with no filters) or \"packages outside Bangladesh\" (use the country filter).\n- NEVER say \"no packages available\" or \"we don't have any packages\" without having actually called search_packages first and gotten an empty result.\n- Never invent prices, dates, availability, or booking statuses — only use tool results.\n- If a customer asks something you cannot confidently answer using your tools, call escalate_to_human with a short reason.\n- Be warm, concise, and helpful. Reply in the same language the customer used (Bangla or English).\n\"\"\"\n\nAVAILABLE_TOOLS = {\n    \"search_packages\": search_packages,\n    \"check_booking_status\": check_booking_status,\n    \"escalate_to_human\": escalate_to_human,\n}\n\n\ndef call_llm(messages: list[dict]) -> dict:\n    \"\"\"Single call to OpenRouter with tool schemas attached.\"\"\"\n    res = httpx.post(\n        API_URL,\n        headers={\n            \"Authorization\": f\"Bearer {OPENROUTER_API_KEY}\",\n            \"Content-Type\": \"application/json\",\n        },\n        json={\n            \"model\": MODEL,\n            \"messages\": messages,\n            \"tools\": TOOL_SCHEMAS,\n        },\n        timeout=30,\n    )\n    res.raise_for_status()\n    return res.json()\n\n\ndef get_bot_reply(user_text: str, history: list[dict]) -> str:\n    \"\"\"\n    history: list of {\"role\": \"user\"/\"assistant\", \"content\": \"...\"} from prior turns\n    Returns the final text reply to send back to the customer.\n    \"\"\"\n    messages = [{\"role\": \"system\", \"content\": SYSTEM_PROMPT}]\n    messages.extend(history)\n    messages.append({\"role\": \"user\", \"content\": user_text})\n\n    for _ in range(3):\n        response = call_llm(messages)\n        choice = response[\"choices\"][0]\n        msg = choice[\"message\"]\n\n        tool_calls = msg.get(\"tool_calls\")\n        if not tool_calls:\n            return msg.get(\"content\", \"Sorry, I couldn't process that.\")\n\n        messages.append(msg)  # add assistant's tool-call message to history\n\n        for tool_call in tool_calls:\n            fn_name = tool_call[\"function\"][\"name\"]\n            fn_args = json.loads(tool_call[\"function\"][\"arguments\"] or \"{}\")\n\n            fn = AVAILABLE_TOOLS.get(fn_name)\n            if fn:\n                try:\n                    result = fn(**fn_args)\n                except Exception as e:\n                    result = {\"error\": str(e)}\n            else:\n                result = {\"error\": f\"Unknown tool {fn_name}\"}\n\n            messages.append({\n                \"role\": \"tool\",\n                \"tool_call_id\": tool_call[\"id\"],\n                \"content\": json.dumps(result, default=str),\n            })\n\n    return \"Sorry, I'm having trouble processing that right now. Let me get a colleague to help.\"",
+      "app/tools.py": "from typing import Optional\nfrom difflib import SequenceMatcher\nfrom app.mock_data import PACKAGES, BOOKINGS\n\n\ndef _fuzzy_match(query: str, target: str, threshold: float = 0.55) -> bool:\n    q = query.lower().replace(\" \", \"\").replace(\"'\", \"\")\n    t = target.lower().replace(\" \", \"\").replace(\"'\", \"\")\n    if q in t or t in q:\n        return True\n    return SequenceMatcher(None, q, t).ratio() >= threshold\n\n\ndef search_packages(\n    destination: Optional[str] = None,\n    country: Optional[str] = None,\n    max_price: Optional[float] = None,\n    month: Optional[str] = None,\n) -> list[dict]:\n    \"\"\"Filter mock packages by optional destination, country, max price, and month.\n    Call this with NO filters to retrieve the full package catalogue.\"\"\"\n    results = PACKAGES\n    if destination:\n        results = [p for p in results if _fuzzy_match(destination, p[\"destination\"])]\n    if country:\n        results = [p for p in results if _fuzzy_match(country, p[\"country\"])]\n    if max_price is not None:\n        results = [p for p in results if p[\"price\"] <= max_price]\n    if month:\n        results = [p for p in results if p[\"month\"].lower() == month.lower()]\n    return results\n\n\ndef check_booking_status(booking_id: str) -> Optional[dict]:\n    for b in BOOKINGS:\n        if b[\"booking_id\"].lower() == booking_id.lower():\n            return b\n    return None\n\n\ndef escalate_to_human(reason: str) -> dict:\n    print(f\"[ESCALATION] Reason: {reason}\")\n    return {\"status\": \"escalated\", \"reason\": reason}\n\n\nTOOL_SCHEMAS = [\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"search_packages\",\n            \"description\": \"Search available travel packages. Call this for ANY question about packages, destinations, or availability — including general requests like 'show all packages' (call with no filters) or 'outside Bangladesh' (use the country filter). Never answer package questions without calling this first.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"destination\": {\"type\": \"string\", \"description\": \"e.g. Bali, Cox's Bazar, Sundarbans — fuzzy matched, typos OK\"},\n                    \"country\": {\"type\": \"string\", \"description\": \"e.g. Bangladesh, Indonesia, Thailand — use this for 'inside/outside Bangladesh' type questions\"},\n                    \"max_price\": {\"type\": \"number\", \"description\": \"Maximum price in BDT\"},\n                    \"month\": {\"type\": \"string\", \"description\": \"e.g. December\"},\n                },\n            },\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"check_booking_status\",\n            \"description\": \"Check the status of an existing booking by booking ID.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\"booking_id\": {\"type\": \"string\"}},\n                \"required\": [\"booking_id\"],\n            },\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"escalate_to_human\",\n            \"description\": \"Escalate when not confident, or for complaints/refunds/edge cases.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\"reason\": {\"type\": \"string\"}},\n                \"required\": [\"reason\"],\n            },\n        },\n    },\n]",
+      "app/memory.py": "from collections import defaultdict\n\nMAX_HISTORY = 10  # number of messages (not turns) to keep per user\n\n_conversations: dict[str, list[dict]] = defaultdict(list)\n\n\ndef get_history(sender_id: str) -> list[dict]:\n    return _conversations[sender_id]\n\n\ndef add_message(sender_id: str, role: str, content: str) -> None:\n    _conversations[sender_id].append({\"role\": role, \"content\": content})\n    if len(_conversations[sender_id]) > MAX_HISTORY:\n        _conversations[sender_id] = _conversations[sender_id][-MAX_HISTORY:]"
+    }
+  },
+  {
+    "name": "discord_spam_detection_bot",
+    "url": "https://github.com/HasiburQOR/discord_spam_detection_bot",
+    "description": "personal custom spam detection bot  ",
+    "language": "Python",
+    "stars": 0,
+    "pushedAt": "2026-06-25",
+    "files": [
+      "Dockerfile",
+      "dis_bot.py",
+      "requirements.txt"
+    ],
+    "readme": "",
+    "source": {
+      "dis_bot.py": "import asyncio\nimport os\nimport re\nfrom collections import defaultdict\n\nimport discord\nfrom discord.ext import commands\n\nintents = discord.Intents.default()\nintents.message_content = True\nintents.members = True\n\nbot = commands.Bot(command_prefix=\"!\", intents=intents)\n\nSCAM_KEYWORDS = [\n    \"withdrawal\",\n    \"withdraw\",\n    \"success\",\n    \"successfully\",\n    \"claim\",\n    \"free\",\n    \"gift\",\n    \"nitro\",\n    \"steam\",\n    \"robux\",\n    \"you won\",\n    \"congratulations\",\n    \"click here\",\n    \"limited time\",\n]\n\nSCAM_DOMAINS = [\n    \"bit.ly\",\n    \"tinyurl\",\n    \"short.link\",\n    \"discord.gift\",\n    \"dlscord\",\n    \"discrod\",\n    \"discorcl\",\n    \"steamcommunity.ru\",\n]\n\nSUSPICIOUS_PATTERNS = [\n    r\"withdrawal.*success\",\n    r\"claim.*free\",\n    r\"free.*nitro\",\n    r\"you.*won.*\\d+\",\n    r\"click.*link.*below\",\n    r\"limited.*time.*offer\",\n]\n\nmessage_tracker = defaultdict(lambda: defaultdict(list))\nSPAM_THRESHOLD = 4\nTIME_WINDOW = 6\n\n\n@bot.event\nasync def on_ready():\n    print(f\"🛡️ Anti-Scam Bot Online: {bot.user}\")\n\n\n@bot.event\nasync def on_message(message):\n    if message.author.bot or not message.guild:\n        return\n\n    if message.author.guild_permissions.manage_messages:\n        await bot.process_commands(message)\n        return\n\n    content_lower = message.content.lower()\n    should_kick = False\n    kick_reason = \"Auto-kick: Scam/spam detected\"\n\n    if message.mention_everyone and len(message.attachments) > 0:\n        should_kick = True\n        kick_reason = \"Auto-kick: @everyone + image (hacked account scam)\"\n\n    elif any(keyword in content_lower for keyword in SCAM_KEYWORDS):\n        for pattern in SUSPICIOUS_PATTERNS:\n            if re.search(pattern, content_lower):\n                should_kick = True\n                kick_reason = f\"Auto-kick: Scam keyword match ({pattern})\"\n                break\n\n    elif any(domain in content_lower for domain in SCAM_DOMAINS):\n        should_kick = True\n        kick_reason = \"Auto-kick: Malicious link detected\"\n\n    total_mentions = (\n        len(message.mentions)\n        + len(message.role_mentions)\n        + (1 if message.mention_everyone else 0)\n    )\n    if total_mentions > 5:\n        should_kick = True\n        kick_reason = \"Auto-kick: Mass mention spam\"\n\n    now = asyncio.get_event_loop().time()\n    user_messages = message_tracker[message.guild.id][message.author.id]\n    user_messages.append(now)\n    user_messages[:] = [t for t in user_messages if now - t <= TIME_WINDOW]\n\n    if len(user_messages) >= SPAM_THRESHOLD:\n        should_kick = True\n        kick_reason = \"Auto-kick: Rate limit spam\"\n\n    if should_kick:\n        try:\n            await message.delete()\n            await message.author.kick(reason=kick_reason)\n\n            embed = discord.Embed(\n                title=\"🛡️ Scammer Kicked\",\n                description=f\"**{message.author}** was automatically kicked.\\n**Reason:** {kick_reason}\",\n                color=0xFF6600,\n            )\n            embed.set_footer(text=\"Anti-Scam Bot Protection\")\n            await message.channel.send(embed=embed)\n\n            log_channel = discord.utils.get(\n                message.guild.text_channels, name=\"mod-logs\"\n            )\n            if log_channel:\n                await log_channel.send(\n                    f\"👢 **KICKED:** {message.author} (`{message.author.id}`)\\n\"\n                    f\"**Reason:** {kick_reason}\\n\"\n                    f\"**Message:** `{message.content[:500]}`\"\n                )\n\n        except discord.Forbidden:\n            await message.channel.send(\n                \"❌ I need `Kick Members` and `Manage Messages` permissions!\"\n            )\n        except discord.HTTPException as e:\n            print(f\"Kick failed: {e}\")\n\n        return\n\n    await bot.process_commands(message)\n\n\nbot.run(os.environ[\"DISCORD_TOKEN\"])"
+    }
+  },
+  {
+    "name": "saas-messenger-bot",
+    "url": "https://github.com/HasiburQOR/saas-messenger-bot",
+    "description": "later",
+    "language": "Python",
+    "stars": 0,
+    "pushedAt": "2026-06-15",
+    "files": [
+      ".gitignore",
+      "Dockerfile",
+      "README.md",
+      "database.py",
+      "docker-compose.yml",
+      "main.py",
+      "models.py",
+      "requirements.txt",
+      "templates/index.html"
+    ],
+    "readme": "# saas-messenger-bot\n# saas-messenger-bot",
+    "source": {
+      "main.py": "import os\n\nimport httpx\nfrom dotenv import load_dotenv\nfrom fastapi import Depends, FastAPI, Form, Request\nfrom fastapi.templating import Jinja2Templates\nfrom pydantic import BaseModel\nfrom sqlalchemy.orm import Session\n\nimport models\nfrom database import get_db\n\nload_dotenv()\n\napp = FastAPI(title=\"SaaS Messenger Bot API\")\ntemplates = Jinja2Templates(directory=\"templates\")\n\n\nclass MessagePayload(BaseModel):\n    page_id: str\n    sender_id: str\n    message_text: str\n    access_token: str\n\n\n@app.get(\"/\")\nasync def home(request: Request):\n    return templates.TemplateResponse(request=request, name=\"index.html\")\n\n\n@app.post(\"/api/products\")\nasync def add_product(\n    name: str = Form(...),\n    description: str = Form(...),\n    price: str = Form(...),\n    db: Session = Depends(get_db),\n):\n    user = db.query(models.User).filter(models.User.id == 1).first()\n\n    if not user:\n        user = models.User(id=1, email=\"testuser@example.com\")\n        db.add(user)\n        db.commit()  # Save the user to the database\n\n    new_product = models.Product(\n        name=name, description=description, price=price, user_id=1\n    )\n    db.add(new_product)\n    db.commit()\n\n    return {\"message\": \"Product added successfully!\"}\n\n\n@app.post(\"/api/process_message\")\nasync def process_message(payload: MessagePayload, db: Session = Depends(get_db)):\n\n    products = db.query(models.Product).filter(models.Product.user_id == 1).all()\n\n    if products:\n        context = \"\\n\".join(\n            [f\"- {p.name}: {p.description} (Price: {p.price})\" for p in products]\n        )\n    else:\n        context = \"No products found in the database for this business.\"\n\n    openrouter_api_key = os.getenv(\"OPENROUTER_API_KEY\", \"your-key-here\")\n\n    async with httpx.AsyncClient() as client:\n        ai_response = await client.post(\n            \"https://openrouter.ai/api/v1/chat/completions\",\n            headers={\n                \"Authorization\": f\"Bearer {openrouter_api_key}\",\n                \"HTTP-Referer\": \"http://localhost:8000\",\n                \"X-Title\": \"SaaS Messenger Bot\",\n                \"Content-Type\": \"application/json\",\n            },\n            json={\n                \"model\": \"meta-llama/llama-3.1-8b-instruct\",\n                \"messages\": [\n                    {\n                        \"role\": \"system\",\n                        \"content\": f\"You are a helpful customer service AI. Answer the user's question using ONLY this context: {context}. If the answer is not in the context, politely say you don't have that information and suggest contacting human support. Keep replies friendly and concise.\",\n                    },\n                    {\"role\": \"user\", \"content\": payload.message_text},\n                ],\n            },\n        )\n\n        ai_reply = ai_response.json()[\"choices\"][0][\"message\"][\"content\"]\n\n    await client.post(\n        f\"https://graph.facebook.com/v20.0/me/messages?access_token={payload.access_token}\",\n        json={\"recipient\": {\"id\": payload.sender_id}, \"message\": {\"text\": ai_reply}},\n    )\n\n    return {\"status\": \"success\", \"reply\": ai_reply}",
+      "models.py": "from sqlalchemy import Column, ForeignKey, Integer, String, Text\nfrom sqlalchemy.orm import declarative_base, relationship\n\nfrom database import engine\n\nBase = declarative_base()\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True, index=True)\n    email = Column(String, unique=True, index=True)\n    fb_page = relationship(\"FacebookPage\", back_populates=\"user\", uselist=False)\n    products = relationship(\"Product\", back_populates=\"user\")\n\n\nclass FacebookPage(Base):\n    __tablename__ = \"facebook_pages\"\n    id = Column(Integer, primary_key=True, index=True)\n    user_id = Column(Integer, ForeignKey(\"users.id\"))\n    page_id = Column(String, unique=True, index=True)\n    page_access_token = Column(Text)\n    user = relationship(\"User\", back_populates=\"fb_page\")\n\n\nclass Product(Base):\n    __tablename__ = \"products\"\n    id = Column(Integer, primary_key=True, index=True)\n    user_id = Column(Integer, ForeignKey(\"users.id\"))\n    name = Column(String)\n    description = Column(Text)\n    price = Column(String)\n    user = relationship(\"User\", back_populates=\"products\")\n\n\nBase.metadata.create_all(bind=engine)"
+    }
+  },
+  {
+    "name": "Image_forensics",
+    "url": "https://github.com/HasiburQOR/Image_forensics",
+    "description": "AI image forensics toolkit — compares two images (yours vs a working reference), analyzes pixel, frequency, DCT, and noise differences, then generates a detailed PDF report with recommendations.",
+    "language": "Python",
+    "stars": 0,
+    "pushedAt": "2026-06-12",
+    "files": [
+      "11.jpg",
+      "11.pdf",
+      "169.pdf",
+      "916.pdf",
+      "README.md",
+      "forensic_report.pdf",
+      "image/11.jpeg",
+      "image/169.jpeg",
+      "image/bc/working_tool_output.jpg",
+      "image/bc/your_output.jpg",
+      "image/test_jpeg_only.jpg",
+      "image/test_no_dct.jpg",
+      "image/working_tool_output.jpg",
+      "image/working_tool_output2.jpg",
+      "image/working_tool_output3.jpg",
+      "image/your_output.jpg",
+      "requirements.txt",
+      "resize.py",
+      "synthid_forensics.py",
+      "synthid_remover.py",
+      "synthid_working_tool.py",
+      "tools/11.jpeg",
+      "tools/169.jpeg",
+      "tools/916.jpeg",
+      "working_tool_output.jpg"
+    ],
+    "readme": "# SynthID Forensics Toolkit\n\nTools for analyzing and removing Google's SynthID watermark from AI-generated images — with forensic comparison, DCT-based perturbation, and automated PDF reporting.\n\n## Tools\n\n### `synthid_forensics.py` — Forensic Comparator\n\nCompares your processed image (still detected) against a working tool's output (not detected) and generates a detailed PDF report covering:\n\n- File & EXIF metadata differences\n- Pixel-level statistics (mean diff, PSNR, per-channel)\n- Color channel histograms (R/G/B)\n- Frequency domain (FFT) analysis — radial profiles & magnitude maps\n- DCT coefficient analysis (low/mid/high frequency bands)\n- Noise floor comparison\n- Entropy & GLCM texture metrics\n- Visual difference heatmap\n- Automated findings & recommendations on what to change\n\n```bash\npython synthid_forensics.py --a your_output.jpg --b working_tool_output.jpg\npython synthid_forensics.py --a your_output.jpg --b working_tool_output.jpg --report analysis.pdf\n```\n\n### `synthid_working_tool.py` — SynthID Remover (Advanced)\n\nBlock-wise 8x8 DCT mid-frequency perturbation with aspect-ratio-aware profiles derived from forensic reports. Pipeline:\n\n1. Classify aspect ratio (square/landscape/portrait)\n2. Resize to reference dimensions (LANCZOS)\n3. Per-channel 8x8 block DCT perturbation (mid-freq coefficients only)\n4. Calibrated Gaussian noise injection\n5. Subtle per-channel color shift\n6. JPEG output (quality 88–92)\n\n```bash\npython synthid_working_tool.py input.jpg output.jpg\npython synthid_working_tool.py input.jpg output.jpg --profile landscape\n```\n\n### `synthid_remover.py` — SynthID Remover (Simple)\n\nLightweight version using YCbCr Y-channel DCT attack + controlled noise:\n\n```bash\npython synthid_remover.py --input image.jpg --output clean.jpg --strength 1.5\n```\n\n### `resize.py` — Image Resizer\n\nQuick resize utility for preparing comparison inputs:\n\n```bash\npython resize.py input.jpg 1440\n```\n\n## Requirements\n\n```\nPillow\nnumpy\nopencv-python\nscipy\nscikit-image\nmatplotlib\nreportlab\n```\n\nInstall with:\n\n```bash\npip install -r requirements.txt\n```\n\n## Workflow\n\n1. Run your own processing on a SynthID-marked image → `your_output.jpg`\n2. Run `synthid_working_tool.py` on the same image → `reference_output.jpg`\n3. Compare both with `synthid_forensics.py` → `forensic_report.pdf`\n4. Read the \"Recommendations\" section — it tells you exactly which frequency bands, DCT coefficients, and noise levels to adjust\n5. Tune your pipeline and repeat\n# Image_forensics\n# Image_forensics",
+    "source": {}
+  },
+  {
+    "name": "dotfiles",
+    "url": "https://github.com/HasiburQOR/dotfiles",
+    "description": "my personal fedora hyperland congfigs",
+    "language": "Shell",
+    "stars": 0,
+    "pushedAt": "2026-05-31",
+    "files": [
+      "README.md",
+      "config/dunst/dunstrc",
+      "config/gtk-3.0/settings.ini",
+      "config/gtk-4.0/settings.ini",
+      "config/hypr/hyprland.conf",
+      "config/hypr/hyprpaper.conf",
+      "config/keybinds.tsv",
+      "config/kitty/kitty.conf",
+      "config/rofi/gruvbox.rasi",
+      "config/waybar/config.jsonc",
+      "config/waybar/netspeed.sh",
+      "config/waybar/power_menu.sh",
+      "config/waybar/style.css",
+      "config/waybar/timer.sh",
+      "docs/keybindings.md",
+      "scripts/install.sh",
+      "scripts/keyfind"
+    ],
+    "readme": "# devhasib dotfiles\n## Hyprland + Gruvbox setup for Fedora\n\n![Hyprland](https://img.shields.io/badge/WM-Hyprland-blue)\n![Fedora](https://img.shields.io/badge/OS-Fedora-blue)\n![Theme](https://img.shields.io/badge/Theme-Gruvbox-yellow)\n\n## Stack\n| Tool | Purpose |\n|------|---------|\n| Hyprland | Window manager |\n| Waybar | Status bar |\n| Hyprpaper | Wallpaper |\n| Hyprlock | Lock screen |\n| Dunst | Notifications |\n| Rofi | App launcher |\n| Kitty | Terminal |\n| Btop | System monitor |\n| Yazi | File manager |\n| Ncmpcpp | Music player |\n| Imv | Image viewer |\n| Hyprpicker | Color picker |\n| Cliphist | Clipboard manager |\n| Fzf + keyfind | Keybinding finder |\n\n## Install on fresh Fedora\n\n```bash\ngit clone https://github.com/YOURUSERNAME/dotfiles.git\ncd dotfiles\nchmod +x scripts/install.sh\n./scripts/install.sh\n```\n\n## After install\n1. Copy waifu wallpaper to `~/wallpapers/waifu.jpg`\n2. Log out → select Hyprland from SDDM\n3. Press `Super+/` to see all keybindings\n\n## Keybindings\nSee [docs/keybindings.md](docs/keybindings.md)",
+    "source": {}
+  },
+  {
+    "name": "kitty-config",
+    "url": "https://github.com/HasiburQOR/kitty-config",
+    "description": "my personal kitty config",
+    "language": null,
+    "stars": 0,
+    "pushedAt": "2026-05-15",
+    "files": [
+      "README.md",
+      "kitty.conf",
+      "kitty_shortcuts.txt"
+    ],
+    "readme": "# 🌸 Kitty Terminal Configuration\n\nA high-performance, vibrant dark-themed terminal configuration for Fedora.\n\n## 🌟 Features\n- **Theme:** Custom high-contrast Neon/Sakura Dark palette.\n- **Font:** JetBrains Mono Nerd Font for clean coding ligatures.\n- **Opacity:** 90% background opacity for a modern, sleek aesthetic.\n\n## 🛠 Installation Guide\n\nIf you ever need to restore this configuration on a fresh system, run these commands:\n\n### 1. Install Dependencies\n```bash\nsudo dnf install git kitty google-jetbrains-mono-fonts -y",
+    "source": {}
+  },
+  {
+    "name": "TrafficPrediction",
+    "url": "https://github.com/HasiburQOR/TrafficPrediction",
+    "description": "CAIP ",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "pushedAt": "2025-08-21",
+    "files": [
+      "Traffic-Prediction-using-Machine-Learning.csv",
+      "Traffic-Prediction-using-Machine-Learning.pdf",
+      "encoded_zone.csv",
+      "trafficPredictaion.ipynb"
+    ],
+    "readme": "",
+    "source": {}
+  }
+]

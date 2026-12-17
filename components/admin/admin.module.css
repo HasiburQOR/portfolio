@@ -1,0 +1,56 @@
+.center { min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.login { width: min(420px, 100%); padding: 28px; display: grid; gap: 18px; }
+.login code { font-family: var(--mono); color: var(--yellow); }
+.page { height: 100dvh; display: flex; flex-direction: column; }
+.top { grid-template-columns: 1fr auto; }
+.top button[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.main { flex: 1; min-height: 0; }
+.split { height: 100%; display: grid; grid-template-columns: 320px minmax(0, 1fr); }
+.list { overflow: auto; padding: 16px; border-right: 1px solid var(--bg3); background: var(--bg1); display: flex; flex-direction: column; gap: 12px; }
+.list > button { align-self: start; flex: none; }
+.list ul { margin: 0 -8px; }
+.list li button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; text-align: left; padding: 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.list li button:hover { background: var(--bg2); }
+.list li button[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.list li small { color: var(--dim); font-size: 13px; font-weight: 400; text-align: right; max-width: 50%; }
+.list li button[aria-current] small { color: inherit; }
+.editor { overflow: auto; padding: 22px 28px 60px; }
+.form { display: grid; gap: 18px; max-width: 760px; align-content: start; }
+.field { display: grid; gap: 5px; align-content: start; }
+.field > span { font-weight: 600; color: var(--fg0); }
+.field small, .check small { color: var(--dim); font-size: 14px; display: block; }
+.list input[type='search'], .field input, .field textarea, .field select { width: 100%; min-height: 42px; padding: 8px 12px; background: var(--bg0); color: var(--fg0); border: 1px solid var(--dim); border-radius: 6px; font: inherit; }
+.field textarea { resize: vertical; line-height: 1.55; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--yellow); outline-offset: -1px; }
+.check { display: flex; gap: 10px; align-items: start; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--accent); flex: none; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.withButton { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.withButton > button { margin-top: 31px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button:disabled, .withButton button:disabled { opacity: 0.6; cursor: default; }
+.danger { color: var(--red); margin-left: auto; }
+.more summary { cursor: pointer; color: var(--yellow); }
+.more[open] { display: grid; gap: 14px; }
+.error { color: var(--red); overflow-wrap: anywhere; }
+.good { color: var(--green); overflow-wrap: anywhere; }
+.intro { display: grid; gap: 12px; max-width: 60ch; }
+.halves { height: 100%; overflow: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 48px; padding: 22px 28px 60px; }
+.hits { display: grid; gap: 14px; list-style: decimal; padding-left: 22px; }
+.hits p { white-space: pre-line; color: var(--dim); font-size: 15px; overflow-wrap: anywhere; }
+.toast { position: fixed; right: 20px; bottom: 20px; max-width: min(480px, calc(100vw - 40px)); padding: 12px 18px; background: var(--bg0); border: 2px solid var(--green); border-radius: 10px; display: flex; gap: 16px; animation: up 0.35s var(--curve); }
+.bad { border-color: var(--red); }
+.toast button { color: var(--yellow); text-decoration: underline; }
+@keyframes up { from { transform: translateY(20px); opacity: 0; } }
+@media (max-width: 900px) {
+  .page { height: auto; min-height: 100dvh; }
+  .top { display: flex !important; flex-wrap: wrap; height: auto !important; }
+  .top nav { position: static !important; flex: 1 1 100%; height: 46px !important; border-top: 0 !important; padding: 0 !important; overflow-x: auto; }
+  .split { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .list { border-right: 0; border-bottom: 1px solid var(--bg3); }
+  .list ul { max-height: 40vh; overflow: auto; }
+  .pair { grid-template-columns: 1fr; }
+  .editor, .halves { padding-inline: 16px; }
+  .danger { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

@@ -1,0 +1,27 @@
+# For Dokploy. Create Service > Compose, with Compose Path ./docker-compose.dokploy.yml
+#
+# Environment tab:
+#   ADMIN_PASSWORD      opens /admin, at least 10 characters (required)
+#   SITE_URL            https://your-domain, used for link previews
+#   BEHIND_CLOUDFLARE   1 if the domain uses Cloudflare's proxy (orange cloud), otherwise 0
+#   APP_SECRET          optional, encrypts saved AI keys; changing it means entering them again
+#
+# Domains tab: service portfolio, port 3000, HTTPS on.
+# No port is published, so the site is only reachable through the domain.
+services:
+  portfolio:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the Environment tab}"
+      SITE_URL: "${SITE_URL:-http://localhost:3000}"
+      BEHIND_CLOUDFLARE: "${BEHIND_CLOUDFLARE:-0}"
+      APP_SECRET: "${APP_SECRET:-}"
+    volumes:
+      # Admin edits and encrypted AI keys. Back this up; deleting it resets the site's content.
+      - portfolio_data:/data
+
+volumes:
+  portfolio_data:
